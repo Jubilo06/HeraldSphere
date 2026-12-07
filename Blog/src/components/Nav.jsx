@@ -92,16 +92,7 @@ return (
                   )}
                 </div>
                 
-                {/* <div className="flex flex-col">
-                  <span className="text-[10px] font-black text-indigo-600 uppercase tracking-tighter leading-none">
-                    {user?.role}
-                  </span>
-                  {isAdmin ? (
-                    <Link to="/admin/dashboard" className="text-xs font-bold text-slate-900 hover:text-indigo-600">Command Center</Link>
-                  ) : (
-                    <Link to="/writer/dashboard" className="text-xs font-bold text-slate-900 hover:text-indigo-600">Writer's Desk</Link>
-                  )}
-                </div> */}
+                
 
                 <div className="flex flex-col group/dashboard">
   {/* ROLE BADGE */}
@@ -119,7 +110,7 @@ return (
   {/* DASHBOARD LINK */}
   <Link 
     to={isAdmin ? "/admin/dashboard" : "/writer/dashboard"} 
-    className="flex items-center gap-1 text-[11px] font-bold text-slate-900 hover:text-indigo-600 transition-all"
+    className="flex items-center gap-1 text-[11px] font-bold text-slate-900 hover:text-indigo-600 cursor-pointer transition-all"
   >
     <span className="relative">
       {isAdmin ? 'Command Center' : 'Access Workspace'}
@@ -141,7 +132,7 @@ return (
 
                 <button 
                   onClick={logout}
-                  className="ml-2 p-2 text-slate-400 hover:text-red-500 transition-colors"
+                  className="ml-2 p-2 text-slate-400 hover:text-red-500 hover:cursor-pointer transition-colors"
                   title="Logout"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

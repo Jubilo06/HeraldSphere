@@ -1,19 +1,21 @@
 /* *{
   outline: 1px solid red !important;
 } */
- @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap');
 
 :root {
   --font-heading: 'Inter', sans-serif;
-  --font-body: 'Inter', serif;
+  --font-body: 'Inter', sans-serif;
   --post-text-color: rgb(42, 52, 63);
 }
- html, body, #root {
+
+html, body, #root {
   height: 100%;
   margin: 0;
   padding: 0;
   scroll-behavior: smooth;
 }
+
 /* Offset for the sticky navbar so headings don't hide behind it when jumping */
 [id] {
   scroll-margin-top: 120px;
@@ -34,7 +36,8 @@
   flex-direction: column;
   min-height: 100vh;
 }
- .quill-editor .ql-toolbar {
+
+.quill-editor .ql-toolbar {
   position: -webkit-sticky;
   position: sticky;
   top: 100px; /* Matches your Nav height */
@@ -47,28 +50,61 @@
 .quill-editor {
   overflow: visible !important;
   color: var(--post-text-color);
-  padding: 0 !important; /* Remove the 30px padding if you want edge-to-edge *
-  
+  padding: 0 !important; /* Remove the 30px padding if you want edge-to-edge */
+}
+
+/* ===================================================
+   EDITOR TYPOGRAPHY (Normal Word-like size & spacing)
+   =================================================== */
+
+.ql-editor {
+  font-size: 16px !important;
+  line-height: 36px !important;
 }
 
 .ql-editor h1, .ql-editor h2, .ql-editor h3 {
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-heading) !important;
   font-weight: 900 !important;
-  line-height: 1.2 !important; /* Tighter for headings */
+  line-height: 1.25 !important;
   color: #0f172a; /* slate-900 */
-  margin-top: 1.5em !important;
+  margin-top: 20px !important;
+  margin-bottom: 8px !important;
 }
 
-/* --- MOBILE (Default / Small Screens) --- */
-.ql-editor p, .prose p {
+.ql-editor p {
   font-size: 16px !important;
-  line-height: 28px !important; /* Tighter for small screens */
+  line-height: 36px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important; /* Small, normal gap when pressing Enter */
+   padding: 0 !important;
+}
+
+.ql-editor ol, .ql-editor ul {
+  padding-left: 1.5rem !important;
+  margin-top: 4px !important;
+  margin-bottom: 4px !important;
+}
+
+.ql-editor li {
+  font-size: 16px !important;
+  line-height: 36px !important;
+  margin-bottom: 0 !important;
+}
+
+/* ===================================================
+   PUBLIC POST VIEW (.prose)
+   =================================================== */
+
+/* --- MOBILE (Default / Small Screens) --- */
+.prose p {
+  font-size: 16px !important;
+  line-height: 28px !important;
   margin-bottom: 1.5em !important;
 }
 
 /* --- TABLET (Medium Screens - 768px and up) --- */
 @media (min-width: 768px) {
-  .ql-editor p, .prose p {
+  .prose p {
     font-size: 17px !important;
     line-height: 32px !important;
   }
@@ -76,16 +112,17 @@
 
 /* --- DESKTOP (Large Screens - 1024px and up) --- */
 @media (min-width: 1024px) {
-  .ql-editor p, .prose p {
+  .prose p {
     font-size: 18px !important;
-    line-height: 36px !important; /* Your specific request */
+    line-height: 36px !important;
   }
 }
 
 /* Optional: Make the editor area look better */
 .ql-container.ql-snow {
   min-height: 400px;
-  font-family: 'Inter', serif !important;
+  font-family: var(--font-body) !important;
+  font-size: 15px !important;
 }
 
 /* Tooltip-like effect using pure CSS (Alternative to browser title) */
@@ -159,4 +196,40 @@
 .ql-editor .ql-video {
   display: block;
   max-width: 100%;
+}
+
+/* ===================================================
+   QUILL TABLE SUPPORT & WORD PASTE RECOVERY
+   =================================================== */
+
+.ql-editor table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  margin: 1.5rem 0 !important;
+  table-layout: auto !important;
+}
+
+.ql-editor table td,
+.ql-editor table th {
+  border: 1px solid #cbd5e1 !important;
+  padding: 10px 14px !important;
+  vertical-align: top !important;
+  box-sizing: border-box !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+}
+
+.ql-editor table th {
+  background-color: #f8fafc !important;
+  font-weight: 700 !important;
+  border-bottom: 2px solid #94a3b8 !important;
+}
+
+.ql-editor table tr:nth-child(even) td {
+  background-color: #fbfcfe;
+}
+
+/* Fix for table selection overlay */
+.ql-editor .ql-table-selection-line {
+  background-color: #6366f1 !important;
 }

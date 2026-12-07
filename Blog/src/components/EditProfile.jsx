@@ -121,9 +121,9 @@ function EditProfile() {
     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-indigo-600"></div></div>;
   return (
     
-    <div className="min-h-screen w-full flex items-center justify-center bg-[url('/editProfile3.webp')] bg-cover bg-center py-12 px-4">
+    <div className="min-h-screen w-full flex items-center justify-center  py-12 px-4">
       {/* Overlay for readability */}
-      <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"></div>
+      <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-sm"></div>
 
       <div className="relative w-full max-w-4xl bg-white/10 backdrop-blur-2xl border border-white/20 shadow-2xl rounded-[2.5rem] overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-3">
@@ -195,7 +195,7 @@ function EditProfile() {
                   placeholder="Share your expertise and background..."
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all placeholder:text-slate-600 resize-none" 
                 />
-                <p className="text-[9px] text-slate-500 font-bold uppercase tracking-tighter italic">
+                <p className="text-[15px] text-slate-900 font-bold uppercase tracking-tighter italic">
                   * This will be visible on your public articles
                 </p>
               </div>
@@ -206,7 +206,7 @@ function EditProfile() {
                   <FaLock className="text-indigo-500" /> Change Password
                 </label>
                 <input type="password" name="password" value={formData.password} onChange={handleChange} placeholder="••••••••" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all placeholder:text-slate-600" />
-                <p className="text-[9px] text-slate-500 font-bold uppercase tracking-tighter italic">* Leave blank to maintain current password</p>
+                <p className="text-[15px] text-slate-900 font-bold uppercase tracking-tighter italic">* Leave blank to maintain current password</p>
               </div>
 
               {/* STATUS MESSAGES */}
@@ -215,7 +215,7 @@ function EditProfile() {
 
               {/* ACTIONS */}
               <div className="flex items-center gap-4 pt-4">
-                <button type="submit" disabled={loading} className="flex-1 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-900 text-white font-black py-4 rounded-xl shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98] uppercase text-xs tracking-widest">
+                <button type="submit" disabled={loading} className="flex-1 bg-slate-900 hover:bg-slate-500 cursor-pointer disabled:bg-indigo-900 text-white font-black py-4 rounded-xl shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98] uppercase text-xs tracking-widest">
                   {loading ? 'Transmitting Data...' : 'Save Profile Changes'}
                 </button>
                 <button type="button" onClick={() => navigate(-1)} className="px-6 py-4 border border-white/10 text-white font-bold rounded-xl hover:bg-white/5 transition-all text-xs uppercase tracking-widest">

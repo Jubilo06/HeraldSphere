@@ -33,6 +33,8 @@ const [mainImageFile, setMainImageFile] = useState(null); // For the actual file
   const [showDraftModal, setShowDraftModal] = useState(false);
 const [tempDraft, setTempDraft] = useState(null);
 const hasCheckedDraft = useRef(false); // Prevents the double-check
+const quillRef = useRef(null);
+
 
   const categories = ['Science', 'Business', 'Technology', 'Health', 'Sports', 'Opinion', 'Other'];
   const isEditMode = !!id; // True if 'id' param exists
@@ -49,6 +51,7 @@ const hasCheckedDraft = useRef(false); // Prevents the double-check
   'ql-video': 'Insert Video (YouTube/Vimeo URL)',
   'ql-header': { '1': 'Heading 1', '2': 'Heading 2', 'false': 'Paragraph (Normal)' },
   'ql-clean': 'Remove Formatting',
+  'ql-table': 'Insert / Manage Table',
   'ql-align': { 
     'left': 'Left Align', 
     'center': 'Center Align', 
@@ -96,6 +99,386 @@ useEffect(() => {
   // Small delay to ensure Quill has finished rendering the toolbar
   const timer = setTimeout(addTooltips, 500);
   return () => clearTimeout(timer);
+}, []);
+
+
+// Intelligent Word Table Sanitizer & Grid Reconciler
+// const cleanWordTableHtml = (html) => {
+//   // 1. Remove Word conditional comments, XML namespaces, and style tags
+//   const sanitized = html
+//     .replace(/<!--[\s\S]*?-->/gi, '')
+//     .replace(/<!\[if[\s\S]*?<!\[endif\]>/gi, '')
+//     .replace(/<!\[endif\]>/gi, '')
+//     .replace(/<xml[\s\S]*?<\/xml>/gi, '')
+//     .replace(/<style[\s\S]*?<\/style>/gi, '')
+//     .replace(/<o:p[\s\S]*?<\/o:p>/gi, '')
+//     .replace(/&nbsp;/gi, ' ');
+
+//   const parser = new DOMParser();
+//   const doc = parser.parseFromString(sanitized, 'text/html');
+
+//   // 2. Select the real data table (ignore 1x1 outer layout wrappers from Word)
+//   const allTables = Array.from(doc.querySelectorAll('table'));
+//   if (allTables.length === 0) return null;
+
+//   const validTables = allTables.filter((t) => t.querySelectorAll('tr').length > 1);
+//   const targetTable = validTables[0] || allTables[0];
+
+//   // 3. Extract rows and strip spacer/zero-height rows
+//   const trElements = Array.from(targetTable.querySelectorAll('tr')).filter((tr) => {
+//     return tr.getAttribute('height') !== '0' && tr.style.height !== '0px';
+//   });
+
+//   if (trElements.length === 0) return null;
+
+//   // 4. Extract cell contents and clean up inline Word styles
+//   const rawRows = trElements.map((tr) => {
+//     const cells = Array.from(tr.querySelectorAll('th, td'));
+//     return cells.map((cell) => {
+//       // Clean Word attributes
+//       cell.querySelectorAll('*').forEach((el) => {
+//         el.removeAttribute('class');
+//         el.removeAttribute('style');
+//         el.removeAttribute('width');
+//         el.removeAttribute('height');
+//         el.removeAttribute('valign');
+//         el.removeAttribute('align');
+//       });
+
+//       // Join multiple paragraphs in a single cell with <br/>
+//       const paragraphs = Array.from(cell.querySelectorAll('p, div'))
+//         .map((p) => p.innerHTML.trim())
+//         .filter(Boolean);
+
+//       let content = paragraphs.length > 1 ? paragraphs.join('<br/>') : cell.innerHTML.trim();
+//       content = content.replace(/<br\s*\/?>\s*$/gi, '').trim();
+
+//       return {
+//         html: content,
+//         text: cell.textContent.trim(),
+//       };
+//     });
+//   });
+
+//   // 5. Determine the true column count (for this table: 3 columns)
+//   // Calculate the most frequent non-empty cell count across all rows
+//   const counts = rawRows.map((r) => r.filter((c) => c.text !== '').length);
+//   const frequency = {};
+//   let targetCols = 3;
+//   let maxFreq = 0;
+
+//   counts.forEach((c) => {
+//     if (c >= 2) {
+//       frequency[c] = (frequency[c] || 0) + 1;
+//       if (frequency[c] > maxFreq) {
+//         maxFreq = frequency[c];
+//         targetCols = c;
+//       }
+//     }
+//   });
+
+//   // 6. Normalize every row to fit the exact 3-column structure
+//   const normalizedRows = rawRows.map((row, rowIdx) => {
+//     // Keep non-empty cells
+//     const nonEmpties = row.filter((c) => c.text !== '');
+
+//     // Case A: Header row (e.g., ["Macroeconomics", "Microeconomics"])
+//     // Prepend empty string so they align with Columns 2 & 3
+//     if (rowIdx === 0 && nonEmpties.length === targetCols - 1) {
+//       return ['', ...nonEmpties.map((c) => c.html)];
+//     }
+
+//     // Case B: Row with split cells (e.g. Asks row with 4 cells)
+//     // Merge overflow cells into Column 3
+//     if (nonEmpties.length > targetCols) {
+//       const col1 = nonEmpties[0].html;
+//       const col2 = nonEmpties[1].html;
+//       const col3 = nonEmpties.slice(2).map((c) => c.html).join('<br/>');
+//       return [col1, col2, col3];
+//     }
+
+//     // Case C: Standard 3-column row
+//     if (nonEmpties.length === targetCols) {
+//       return nonEmpties.map((c) => c.html);
+//     }
+
+//     // Fallback: Pad or trim to targetCols
+//     const result = row.map((c) => c.html);
+//     while (result.length < targetCols) result.push('');
+//     return result.slice(0, targetCols);
+//   });
+
+//   // 7. Construct a pristine, clean HTML table
+//   let tableHtml = '<table style="width: 100%; border-collapse: collapse; margin: 1.5rem 0;"><tbody>';
+//   normalizedRows.forEach((row, rowIdx) => {
+//     tableHtml += '<tr>';
+//     row.forEach((cellHtml) => {
+//       const isHeader = rowIdx === 0;
+//       const tag = isHeader ? 'th' : 'td';
+//       const bgStyle = isHeader ? 'background-color: #f8fafc; font-weight: bold;' : '';
+//       tableHtml += `<${tag} style="border: 1px solid #cbd5e1; padding: 10px 14px; vertical-align: top; ${bgStyle}">${cellHtml || '<br/>'}</${tag}>`;
+//     });
+//     tableHtml += '</tr>';
+//   });
+//   tableHtml += '</tbody></table><p><br/></p>';
+
+//   return tableHtml;
+// };
+
+// Content-First Word Table Reconstructor (Strict 3-Column Enforcement)
+// const cleanWordTableHtml = (html) => {
+//   // 1. Remove Word junk, XML comments, and non-breaking spaces
+//   const sanitized = html
+//     .replace(/<!--[\s\S]*?-->/gi, '')
+//     .replace(/<!\[if[\s\S]*?<!\[endif\]>/gi, '')
+//     .replace(/<!\[endif\]>/gi, '')
+//     .replace(/<xml[\s\S]*?<\/xml>/gi, '')
+//     .replace(/<style[\s\S]*?<\/style>/gi, '')
+//     .replace(/<o:p[\s\S]*?<\/o:p>/gi, '')
+//     .replace(/&nbsp;/gi, ' ')
+//     .replace(/\u00a0/g, ' ');
+
+//   const parser = new DOMParser();
+//   const doc = parser.parseFromString(sanitized, 'text/html');
+
+//   // Find the table with data
+//   const allTables = Array.from(doc.querySelectorAll('table'));
+//   if (allTables.length === 0) return null;
+//   const targetTable = allTables.find((t) => t.querySelectorAll('tr').length > 1) || allTables[0];
+
+//   const trElements = Array.from(targetTable.querySelectorAll('tr')).filter((tr) => {
+//     return tr.getAttribute('height') !== '0' && tr.style.height !== '0px';
+//   });
+
+//   if (trElements.length === 0) return null;
+
+//   // 2. Extract ONLY cells with visible text
+//   const rowsWithContent = trElements.map((tr) => {
+//     const rawCells = Array.from(tr.querySelectorAll('th, td'));
+//     const contentCells = [];
+
+//     rawCells.forEach((cell) => {
+//       // Clean inline attributes
+//       cell.querySelectorAll('*').forEach((el) => {
+//         el.removeAttribute('class');
+//         el.removeAttribute('style');
+//         el.removeAttribute('width');
+//         el.removeAttribute('height');
+//       });
+
+//       // Extract multiple paragraphs/divs and join with a bullet (NO <br/> tags)
+//       const paragraphs = Array.from(cell.querySelectorAll('p, div'))
+//         .map((p) => p.textContent.trim())
+//         .filter(Boolean);
+
+//       let textContent = paragraphs.length > 0 ? paragraphs.join(' • ') : cell.textContent.trim();
+//       textContent = textContent.replace(/\s+/g, ' ').trim();
+
+//       if (textContent.length > 0) {
+//         contentCells.push(textContent);
+//       }
+//     });
+
+//     return contentCells;
+//   }).filter((row) => row.length > 0);
+
+//   if (rowsWithContent.length === 0) return null;
+
+//   // 3. Map strictly into a 3-column matrix
+//   const targetCols = 3;
+
+//   const normalizedRows = rowsWithContent.map((row, rowIdx) => {
+//     // Case A: Header row with only 2 items (Macroeconomics & Microeconomics)
+//     // Add empty cell at index 0 so they align over columns 2 and 3
+//     if (row.length === 2 && rowIdx === 0) {
+//       return ['', row[0], row[1]];
+//     }
+
+//     // Case B: Row with 4 items (Word split questions into two cells)
+//     // Merge them into Col 3 with a bullet separator (prevents Quill cell split)
+//     if (row.length > targetCols) {
+//       const col0 = row[0];
+//       const col1 = row[1];
+//       const col2 = row.slice(2).join(' • ');
+//       return [col0, col1, col2];
+//     }
+
+//     // Case C: Standard 3 items
+//     if (row.length === targetCols) {
+//       return row;
+//     }
+
+//     // Fallback: Pad or trim to exactly 3 items
+//     const cells = [...row];
+//     while (cells.length < targetCols) cells.push('');
+//     return cells.slice(0, targetCols);
+//   });
+
+//   // 4. Generate clean 3-column HTML table
+//   const colWidths = ['20%', '40%', '40%'];
+//   let tableHtml = '<table style="width: 100%; border-collapse: collapse; margin: 1.5rem 0; table-layout: fixed;"><tbody>';
+
+//   normalizedRows.forEach((row, rowIdx) => {
+//     const isHeader = rowIdx === 0;
+//     tableHtml += '<tr>';
+
+//     row.forEach((cellText, colIdx) => {
+//       const tag = isHeader ? 'th' : 'td';
+//       const width = colWidths[colIdx] ? `width: ${colWidths[colIdx]};` : '';
+//       const bg = isHeader ? 'background-color: #f8fafc; font-weight: 700;' : '';
+//       const align = isHeader && colIdx > 0 ? 'text-align: center;' : 'text-align: left;';
+//       const font = !isHeader && colIdx === 0 ? 'font-weight: 600;' : '';
+
+//       tableHtml += `<${tag} style="border: 1px solid #cbd5e1; padding: 10px 14px; vertical-align: top; ${width} ${bg} ${align} ${font} word-break: break-word;">${cellText || '&nbsp;'}</${tag}>`;
+//     });
+
+//     tableHtml += '</tr>';
+//   });
+
+//   tableHtml += '</tbody></table><p><br/></p>';
+//   return tableHtml;
+// };
+
+// Content-First Word Table Reconstructor (Strict 3-Column TD Matrix)
+const cleanWordTableHtml = (html) => {
+  // 1. Clean Word junk, XML comments, and non-breaking spaces
+  const sanitized = html
+    .replace(/<!--[\s\S]*?-->/gi, '')
+    .replace(/<!\[if[\s\S]*?<!\[endif\]>/gi, '')
+    .replace(/<!\[endif\]>/gi, '')
+    .replace(/<xml[\s\S]*?<\/xml>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<o:p[\s\S]*?<\/o:p>/gi, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\u00a0/g, ' ');
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(sanitized, 'text/html');
+
+  const allTables = Array.from(doc.querySelectorAll('table'));
+  if (allTables.length === 0) return null;
+  const targetTable = allTables.find((t) => t.querySelectorAll('tr').length > 1) || allTables[0];
+
+  const trElements = Array.from(targetTable.querySelectorAll('tr')).filter((tr) => {
+    return tr.getAttribute('height') !== '0' && tr.style.height !== '0px';
+  });
+
+  if (trElements.length === 0) return null;
+
+  // 2. Extract visible text from each row
+  const rowsWithContent = trElements
+    .map((tr) => {
+      const rawCells = Array.from(tr.querySelectorAll('th, td'));
+      const contentCells = [];
+
+      rawCells.forEach((cell) => {
+        const paragraphs = Array.from(cell.querySelectorAll('p, div'))
+          .map((p) => p.textContent.trim())
+          .filter(Boolean);
+
+        let text = paragraphs.length > 0 ? paragraphs.join(' ') : cell.textContent.trim();
+        text = text.replace(/\s+/g, ' ').trim();
+
+        if (text.length > 0) {
+          contentCells.push(text);
+        }
+      });
+
+      return contentCells;
+    })
+    .filter((row) => row.length > 0);
+
+  if (rowsWithContent.length === 0) return null;
+
+  // 3. Map into the exact 3-column structure
+  const normalizedRows = rowsWithContent.map((row) => {
+    // Header Row Detection: contains Macroeconomics or Microeconomics
+    const hasMacro = row.some((t) => /macroeconomics/i.test(t));
+    const hasMicro = row.some((t) => /microeconomics/i.test(t));
+
+    if (hasMacro || hasMicro) {
+      const macroText = row.find((t) => /macroeconomics/i.test(t)) || 'Macroeconomics';
+      const microText = row.find((t) => /microeconomics/i.test(t)) || 'Microeconomics';
+      return ['', macroText, microText];
+    }
+
+    // "Asks" Row: Word split the two questions into 4 cells total
+    if (row.length > 3) {
+      const col0 = row[0];
+      const col1 = row[1];
+      // Stack the questions with <br/> so they render on two lines
+      const col2 = row.slice(2).join('<br/>');
+      return [col0, col1, col2];
+    }
+
+    // Standard 3-column rows (View, Measured by, Reported by)
+    if (row.length === 3) {
+      return row;
+    }
+
+    // Fallback: Pad or slice to exactly 3 columns
+    const cells = [...row];
+    while (cells.length < 3) cells.push('');
+    return cells.slice(0, 3);
+  });
+
+  // 4. Build Table using ONLY <td> tags (Quill compatible)
+  const colWidths = ['20%', '40%', '40%'];
+  let tableHtml = '<table style="width: 100%; border-collapse: collapse; margin: 1.5rem 0; table-layout: fixed;"><tbody>';
+
+  normalizedRows.forEach((row, rowIdx) => {
+    const isHeader = rowIdx === 0;
+    tableHtml += '<tr>';
+
+    row.forEach((cellContent, colIdx) => {
+      const width = colWidths[colIdx] ? `width: ${colWidths[colIdx]};` : '';
+      const bg = isHeader ? 'background-color: #f8fafc; font-weight: 700;' : '';
+      const align = isHeader && colIdx > 0 ? 'text-align: center;' : 'text-align: left;';
+      const font = !isHeader && colIdx === 0 ? 'font-weight: 600;' : '';
+
+      tableHtml += `<td style="border: 1px solid #cbd5e1; padding: 10px 14px; vertical-align: top; ${width} ${bg} ${align} ${font} word-break: break-word;">${cellContent || '&nbsp;'}</td>`;
+    });
+
+    tableHtml += '</tr>';
+  });
+
+  tableHtml += '</tbody></table><p><br/></p>';
+  return tableHtml;
+};
+
+
+useEffect(() => {
+  if (!quillRef.current) return;
+  const quill = quillRef.current.getEditor();
+  const root = quill.root;
+
+  const handlePaste = (e) => {
+    const clipboardData = e.clipboardData || window.clipboardData;
+    if (!clipboardData) return;
+
+    const pastedHtml = clipboardData.getData('text/html');
+
+    if (pastedHtml && (pastedHtml.includes('<table') || pastedHtml.includes('mso-') || pastedHtml.includes('MsoTable'))) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+
+      const cleanedTable = cleanWordTableHtml(pastedHtml);
+
+      if (cleanedTable) {
+        const range = quill.getSelection(true) || { index: quill.getLength(), length: 0 };
+        quill.clipboard.dangerouslyPasteHTML(range.index, cleanedTable, 'user');
+        quill.setSelection(range.index + cleanedTable.length, 0, 'silent');
+      }
+    }
+  };
+
+  // The 'true' argument ensures this captures before Quill's built-in listener
+  root.addEventListener('paste', handlePaste, true);
+
+  return () => {
+    root.removeEventListener('paste', handlePaste, true);
+  };
 }, []);
 
   useEffect(() => {
@@ -189,6 +572,7 @@ useEffect(() => {
 
   // --- ReactQuill Modules and Image Handler ---
   const modules = React.useMemo(() => ({
+    table: true,
     toolbar: {
       container: [
         [{ 'header': [1, 2, 3, false] }],
@@ -198,6 +582,7 @@ useEffect(() => {
            [{ 'align': '' },
            { 'align': 'center' }, { 'align': 'right' }, { 'align': 'justify' }],
         ['link', 'image', 'video'],
+        [{ table: true }],
         ['clean']
       ],
       handlers: {
@@ -460,11 +845,12 @@ useEffect(() => {
         <div className="form-group flex flex-col gap-2">
           <label className="text-xs font-bold uppercase tracking-widest text-slate-500" htmlFor="content">Article Content</label>
           <ReactQuill
+            ref={quillRef}
             value={content}
             onChange={setContent}
             modules={modules}
             theme="snow"
-            placeholder="Write your article..."
+            placeholder="Write your article or paste tables here..."
             className="quill-editor bg-white rounded-xl overflow-hidden border border-slate-200"
           />
         </div>
