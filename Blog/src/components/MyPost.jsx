@@ -16,34 +16,6 @@ function MyPost() {
   
   const containerRef = useRef(null);
   const cardsRef = useRef([]);
-
-  // useEffect(() => {
-  //   if (user) {
-  //     const fetchMyPosts = async () => {
-  //       try {
-  //         const response = await api.get('/api/posts/my-posts');
-  //         setPosts(response.data);
-  //         // Trigger GSAP after data is set
-  //         setTimeout(animateCards, 100);
-  //       } catch (err) {
-  //         setError(err.response?.data?.message || 'Failed to fetch your posts.');
-  //       } finally {
-  //         setLoading(false);
-  //       }
-  //     };
-  //     fetchMyPosts();
-  //   }
-  // }, [user]);
-
-  // const animateCards = () => {
-  //   gsap.from(cardsRef.current, {
-  //     y: 30,
-  //     opacity: 0,
-  //     stagger: 0.1,
-  //     duration: 0.8,
-  //     ease: "power3.out"
-  //   });
-  // };
   const animateCards = () => {
   // We target the class '.post-card' instead of using refs for better reliability in React
   const cards = document.querySelectorAll('.post-card');

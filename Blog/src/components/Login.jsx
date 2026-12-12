@@ -22,7 +22,7 @@ function Login() {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.post('http://localhost:5014/api/auth/login', { username, password },
+      const response = await axios.post(`${BASE_URL}/api/auth/login`, { username, password },
         {
         withCredentials: true // <--- IMPORTANT: Ensure this is set for your login request if your backend relies on cookies.
       }

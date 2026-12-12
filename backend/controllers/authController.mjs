@@ -24,16 +24,16 @@ export const register = async (req, res) => {
       bio,
       role = "writer",
     } = req.body;
-    console.log("Multer req.file object in authController:", req.file);
+    // console.log("Multer req.file object in authController:", req.file);
     const profilePicPath = req.file
       ? `/uploads/profile_pics/${req.file.path}`
       : "";
-    console.log("--- Register User Debug ---");
-    console.log("req.body.role:", req.body.role);
-    console.log("Type of req.body.role:", typeof req.body.role);
-    console.log("Is req.body.role an Array:", Array.isArray(req.body.role));
-    console.log("Value being used for user.role:", role || "writer");
-    console.log("--- End Debug ---");
+    // console.log("--- Register User Debug ---");
+    // console.log("req.body.role:", req.body.role);
+    // console.log("Type of req.body.role:", typeof req.body.role);
+    // console.log("Is req.body.role an Array:", Array.isArray(req.body.role));
+    // console.log("Value being used for user.role:", role || "writer");
+    // console.log("--- End Debug ---");
     // Basic validation
     if (!username || !password) {
       return res
@@ -58,9 +58,9 @@ export const register = async (req, res) => {
       bio,
       role: role,
     });
-    console.log(newUser.profilePic);
-    console.log("Calculated profilePicPath:", profilePicPath);
-    console.log("newUser.profilePic AFTER save:", newUser.profilePic);
+    // console.log(newUser.profilePic);
+    // console.log("Calculated profilePicPath:", profilePicPath);
+    // console.log("newUser.profilePic AFTER save:", newUser.profilePic);
     await newUser.save();
 
     // Optionally log in the user immediately after registration
@@ -158,8 +158,8 @@ export const protectedRoute = (req, res, next) => {
 
 // More robust protected route middleware (recommended for multiple routes)
 export const authenticateJWT = (req, res, next) => {
-  console.log("Backend: authenticateJWT middleware hit.");
-  console.log("Backend: Authorization header:", req.headers.authorization);
+  // console.log("Backend: authenticateJWT middleware hit.");
+  // console.log("Backend: Authorization header:", req.headers.authorization);
 
   passport.authenticate("jwt", { session: false }, (err, user, info) => {
     if (err) {
@@ -175,10 +175,10 @@ export const authenticateJWT = (req, res, next) => {
         .json({ message: info ? info.message : "Unauthorized" });
     }
     req.user = user; // Attach the authenticated user to the request
-    console.log(
-      "Backend: Passport authentication successful. req.user set to:",
-      req.user,
-    );
+    // console.log(
+    //   "Backend: Passport authentication successful. req.user set to:",
+    //   req.user,
+    // );
     next();
   })(req, res, next);
 };
@@ -209,7 +209,11 @@ export const forgotPassword = async (req, res) => {
     const apiInstance = new SibApiV3Sdk.TransactionalEmailsApi();
 
     // 3. Send Email via Brevo
-    const resetUrl = `http://localhost:5173/reset-password/${resetToken}`;
+
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    // Remove any accidental trailing slash to avoid double slashes (e.g., .com//reset-password)
+    const cleanClientUrl = clientUrl.replace(/\/$/, "");
+    const resetUrl = `${cleanClientUrl}/reset-password/${resetToken}`;
     // 4. Create the branded Email
     const sendEmail = {
       sender: {
@@ -239,11 +243,9 @@ export const forgotPassword = async (req, res) => {
     };
 
     await apiInstance.sendTransacEmail(sendEmail);
-     res
-       .status(200)
-       .json({
-         message: "A secure reset link has been dispatched to your email.",
-       });
+    res.status(200).json({
+      message: "A secure reset link has been dispatched to your email.",
+    });
   } catch (error) {
     res.status(500).json({ message: "Error sending email." });
   }

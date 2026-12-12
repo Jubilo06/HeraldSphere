@@ -11,45 +11,6 @@ function Home() {
   return (
     <div className='w-full min-h-screen bg-white'>
       
-      {/* 1. HERO SECTION (THE ORB) */}
-      {/* <div className="relative w-full h-150 overflow-hidden bg-black">
-        <div className="absolute inset-0 z-0">
-          <Orb
-            hoverIntensity={2}
-            rotateOnHover
-            hue={0}
-            forceHoverState={false}
-            backgroundColor="#000000"
-          />
-        </div>
-
-        <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-4 text-center">
-          <div className="bg-white/5 backdrop-blur-sm border border-white/10 p-8 md:p-12 rounded-[2.5rem] max-w-3xl shadow-2xl">
-            <span className="inline-block px-4 py-1.5 mb-6 text-[10px] font-black tracking-[0.3em] text-indigo-400 uppercase bg-indigo-400/10 rounded-full border border-indigo-400/20">
-              Message from the Present and the Future
-            </span>
-
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight mb-4 tracking-tight">
-              Herald <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-400 via-purple-400 to-pink-400">Sphere</span>
-            </h1>
-
-            <p className="text-gray-400 text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed">
-              Where global insights meet the digital pulse. Stay ahead with the news and articles that define our era.
-            </p>
-
-            <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-              <button onClick={() => window.scrollTo({top: 1100, behavior: 'smooth'})} className="px-8 py-3 bg-white text-black font-black text-xs uppercase tracking-widest rounded-full hover:bg-indigo-50 transition-all transform hover:-translate-y-1">
-                Explore Articles
-              </button>
-              {!isAuthenticated && (
-                <Link to="/register" className="px-8 py-3 bg-transparent border border-white/20 text-white font-black text-xs uppercase tracking-widest rounded-full hover:bg-white/10 transition-all backdrop-blur-md">
-                  Join the Circle
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
-      </div> */}
 
       {/* 1. HERO SECTION (THE ORB & EDITORIAL PULSE) */}
 <div className="relative w-full min-h-[92vh] flex flex-col justify-between overflow-hidden bg-[#030712] selection:bg-indigo-500 selection:text-white">

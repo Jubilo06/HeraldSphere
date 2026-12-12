@@ -6,20 +6,7 @@ import { Link } from 'react-router-dom'
 function WriterDashboard() {
 const { user } = useContext(AuthContext);
 
-// const getProfilePic = () => {
-//   if (!user || !user.profilePic) {
-//     return 'https://via.placeholder.com/150';
-//   }
 
-//   if (user.profilePic.startsWith('http')) {
-//     return user.profilePic;
-//   }
-//   const cleanPath = user.profilePic.replace(/^\//, '');
-//   if (cleanPath.startsWith('uploads')) {
-//     return `http://localhost:5014/${cleanPath}`;
-//   }
-//   return `http://localhost:5014/uploads/profile_pics/${cleanPath}`;
-// };
 
 const getProfilePic = () => {
   if (!user || !user.profilePic) {

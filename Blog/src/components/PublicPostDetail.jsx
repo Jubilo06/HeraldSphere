@@ -117,7 +117,7 @@ function PublicPostDetail() {
   const getImageUrl = (url) => {
     if (!url) return '/logo.webp';
     if (url.startsWith('http') || url.startsWith('data:')) return url;
-    return `http://localhost:5014${url.startsWith('/') ? '' : '/'}${url}`;
+    return `${BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   // --- SCHEMA MARKUP (JSON-LD) ---
@@ -140,7 +140,7 @@ function PublicPostDetail() {
         "name": "Herald Sphere",
         "logo": {
           "@type": "ImageObject",
-          "url": "https://heraldsphere.com/logo.webp"
+          "url": "https://heraldspheres.com/logo.webp"
         }
       },
       "datePublished": post.createdAt,
@@ -228,7 +228,7 @@ function PublicPostDetail() {
     <div className="w-full bg-white min-h-screen">
       <ReadingProgress />
       <Helmet>
-        <title>{post.title} | Herald Sphere</title>
+        <title>{post.title} | Herald Spheres</title>
         <meta name="description" content={post.content.substring(0, 160).replace(/<[^>]*>?/gm, '')} />
         {schemaMarkup && <script type="application/ld+json">{JSON.stringify(schemaMarkup)}</script>}
       </Helmet>

@@ -106,7 +106,7 @@ function EditProfile() {
       login(response.data.user, token); //  login updates local storage & context
       setProfilePicFile(null); // Clear file input after successful upload
       setFormData(prev => ({ ...prev, password: '' })); // Clear password field for security
-      setCurrentProfilePicUrl(response.data.user.profilePic ? `http://localhost:5014${response.data.user.profilePic}` : '');
+      setCurrentProfilePicUrl(response.data.user.profilePic ? `${BASE_URL}${response.data.user.profilePic}` : '');
 
     } catch (err) {
       console.error('Profile update error:', err);
