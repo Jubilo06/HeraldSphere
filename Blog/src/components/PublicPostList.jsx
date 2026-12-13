@@ -30,7 +30,7 @@ function PublicPostList() {
   const fetchPosts = async (page, category, search) => {
     setLoading(true);
     try {
-      let url = `${BASE_URL}/api/posts?page=${page}&limit=${postsPerPage}`;
+      let url = `${baseURL}/api/posts?page=${page}&limit=${postsPerPage}`;
     if (category) {
       url += `&category=${encodeURIComponent(category)}`;
     }

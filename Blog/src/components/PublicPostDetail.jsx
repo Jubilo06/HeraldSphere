@@ -117,7 +117,7 @@ function PublicPostDetail() {
   const getImageUrl = (url) => {
     if (!url) return '/logo.webp';
     if (url.startsWith('http') || url.startsWith('data:')) return url;
-    return `${BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+    return `${baseURL}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   // --- SCHEMA MARKUP (JSON-LD) ---
@@ -137,7 +137,7 @@ function PublicPostDetail() {
       },
       "publisher": {
         "@type": "Organization",
-        "name": "Herald Sphere",
+        "name": "Herald Spheres",
         "logo": {
           "@type": "ImageObject",
           "url": "https://heraldspheres.com/logo.webp"
