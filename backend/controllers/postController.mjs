@@ -449,7 +449,7 @@ export const createComment = async (req, res) => {
 export const getSitemap = async (req, res) => {
   try {
     const posts = await Post.find({}).select("slug updatedAt");
-    const baseUrl = "https://heraldsphere.com"; // Change to your live domain later
+    const baseUrl = "https://heraldspheres.com"; // Change to your live domain later
 
     // Start the XML string
     let xml = `<?xml version="1.0" encoding="UTF-8"?>`;
