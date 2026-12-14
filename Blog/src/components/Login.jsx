@@ -14,6 +14,7 @@ function Login() {
   const { login } = useContext(AuthContext); // Get the login function from AuthContext
   const navigate = useNavigate();
   const location = useLocation();
+  const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5014';
 
    const successMsg = location.state?.message;
 
@@ -22,7 +23,7 @@ function Login() {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.post(`${BASE_URL}/api/auth/login`, { username, password },
+      const response = await axios.post(`${baseURL}/api/auth/login`, { username, password },
         {
         withCredentials: true // <--- IMPORTANT: Ensure this is set for your login request if your backend relies on cookies.
       }
