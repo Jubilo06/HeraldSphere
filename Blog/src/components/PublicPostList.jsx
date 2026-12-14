@@ -17,6 +17,7 @@ function PublicPostList() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const categories = ['Science', 'Business', 'Technology', 'Health', 'Sports', 'Opinion', 'Other'];
+  const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5014';
 
   useEffect(() => {
     const pageFromUrl = parseInt(searchParams.get('page')) || 1;
@@ -30,6 +31,7 @@ function PublicPostList() {
   const fetchPosts = async (page, category, search) => {
     setLoading(true);
     try {
+
       let url = `${baseURL}/api/posts?page=${page}&limit=${postsPerPage}`;
     if (category) {
       url += `&category=${encodeURIComponent(category)}`;
