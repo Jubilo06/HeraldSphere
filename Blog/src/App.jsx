@@ -16,6 +16,7 @@ import AdminDashboard from './components/AdminDashboard'
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router-dom';
 import { AuthContext, AuthProvider } from './components/AuthContext'
 import './App.css'
+import AuthorPosts from './components/AuthorPosts'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import About from './components/About'
@@ -51,6 +52,7 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
             <Route path="/posts" element={<PublicPostList />} />
+            <Route path="/author/:authorId" element={<AuthorPosts />} />
             <Route path="/posts/:slug" element={<PublicPostDetail />} /> {/* Route for single public post */}
             <Route path="/posts/category/:categoryName" element={<PublicPostList />} />
             <Route path="/about" element={<About />} />

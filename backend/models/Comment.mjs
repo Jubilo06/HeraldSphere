@@ -13,9 +13,12 @@ const commentSchema = new mongoose.Schema({
     default: null,
   }, // NEW
   name: { type: String, required: true },
+  isDeleted: { type: Boolean, default: false },
   email: { type: String, required: true },
   website: { type: String },
   comment: { type: String, required: true },
+  // Add this field to link logged-in users to their comments
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   createdAt: { type: Date, default: Date.now },
 });
 

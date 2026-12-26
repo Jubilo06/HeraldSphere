@@ -38,6 +38,16 @@ router.get('/:id/comments', postController.getComments);
 
 // POST COMMENT: POST /api/posts/:id/comments
 router.post('/:id/comments', postController.createComment);
+
+// Public: Anyone (guests included) can view an author's articles
+router.get("/author/:authorId", postController.getPostsByAuthor);
+
+// Delete a comment (requires authentication)
+router.delete(
+  "/:id/comments/:commentId",
+  authenticateJWT,
+  postController.deleteComment,
+);
 router.get("/sitemap.xml", postController.getSitemap);
 
 // UPDATE a post by ID

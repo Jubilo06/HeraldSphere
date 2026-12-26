@@ -6,6 +6,7 @@ import Subscriber from "../models/Subscriber.mjs";
 import SibApiV3Sdk from "sib-api-v3-sdk";
 import Comment from "../models/Comment.mjs";
 import slugify from "slugify";
+import User from "../models/User.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -166,7 +167,7 @@ export const getPostBySlug = async (req, res) => {
     const post = await Post.findOneAndUpdate(
       filter,
       { $inc: { views: 1 } },
-      { new: true } // Universal Mongoose standard (replaces returnDocument)
+      { returnDocument: "after" } // Universal Mongoose standard (replaces returnDocument)
     ).populate("author", "username firstName lastName profilePic bio");
 
     // 3. Fallback: If not found by ID, try searching by slug just in case
@@ -194,6 +195,80 @@ export const getPostBySlug = async (req, res) => {
     res.status(500).json({ message: error.message || "Server error fetching post." });
   }
 };
+
+// Public endpoint: Fetch all published articles by author ID
+// export const getPostsByAuthor = async (req, res) => {
+//   try {
+//     const { authorId } = req.params;
+
+//     if (!authorId || !/^[0-9a-fA-F]{24}$/.test(authorId)) {
+//       return res.status(400).json({ message: "Invalid author ID." });
+//     }
+
+//     const filter = {
+//       author: authorId,
+//       $or: [{ status: "published" }, { status: { $exists: false } }],
+//     };
+
+//     const posts = await Post.find(filter)
+//       .populate("author", "username firstName lastName profilePic bio")
+//       .sort({ createdAt: -1 });
+
+//     res.json(posts);
+//   } catch (error) {
+//     console.error("Error fetching author posts:", error);
+//     res.status(500).json({ message: "Failed to fetch author's articles." });
+//   }
+// };
+
+// Public endpoint: Fetch paginated articles by author ID
+export const getPostsByAuthor = async (req, res) => {
+  try {
+    const { authorId } = req.params;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 6;
+    const skip = (page - 1) * limit;
+
+    // Validate 24-character MongoDB ObjectId
+    if (!authorId || !/^[0-9a-fA-F]{24}$/.test(authorId)) {
+      return res.status(400).json({ message: "Invalid author ID." });
+    }
+
+    // 1. Fetch Author details directly from User model (ensures profile shows even with 0 posts)
+    const author = await User.findById(authorId).select(
+      "username firstName lastName bio profilePic"
+    );
+
+    if (!author) {
+      return res.status(404).json({ message: "Author not found." });
+    }
+
+    // 2. Filter for published posts only
+    const filter = {
+      author: authorId,
+      $or: [{ status: "published" }, { status: { $exists: false } }],
+    };
+
+    const totalPosts = await Post.countDocuments(filter);
+    const posts = await Post.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    res.json({
+      author,
+      posts,
+      totalPosts,
+      currentPage: page,
+      totalPages: Math.ceil(totalPosts / limit),
+      hasMore: skip + posts.length < totalPosts,
+    });
+  } catch (error) {
+    console.error("Error fetching author posts:", error);
+    res.status(500).json({ message: "Failed to fetch author's articles." });
+  }
+};
+
 
 export const getTrendingPosts = async (req, res) => {
   try {
@@ -410,65 +485,138 @@ export const handleLike = async (req, res) => {
   }
 };
 
+
 export const getComments = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!id || id === "undefined" || id.length < 24) {
+    if (!id || id === "undefined") {
       return res.json([]);
     }
-    const comments = await Comment.find({ postId: req.params.id }).sort({
-      createdAt: -1,
-    });
+
+    // Determine whether 'id' is a 24-char ObjectId or a slug
+    const isMongoId = /^[0-9a-fA-F]{24}$/.test(id);
+    let targetPostId = id;
+
+    // If it's a slug, lookup the post's real _id first
+    if (!isMongoId) {
+      const post = await Post.findOne({ slug: id }).select("_id");
+      if (!post) return res.json([]);
+      targetPostId = post._id;
+    }
+
+    const comments = await Comment.find({ postId: targetPostId })
+      .sort({ createdAt: -1 });
+
     res.json(comments);
   } catch (error) {
+    console.error("Error fetching comments:", error);
     res.status(500).json({ message: "Error fetching comments" });
   }
 };
 
+
+
 export const createComment = async (req, res) => {
-  const { name, email, website, comment, parentId } = req.body;
-  const { id } = req.params;
-
-  if (!name || !email || !comment) {
-    return res.status(400).json({ message: "Required fields missing." });
-  }
-
   try {
-    const newComment = new Comment({
-      postId: id,
-      parentId: parentId || null,
-      name,
-      email,
-      website,
-      comment,
-    });
-    await newComment.save();
+    const { id } = req.params;
+    const { website, parentId } = req.body;
 
-    // IF THIS IS A REPLY, NOTIFY THE PARENT
-    if (parentId) {
-      const parentComment = await Comment.findById(parentId);
-      if (parentComment && parentComment.email !== email) {
-        // DYNAMIC FRONTEND POST LINK
-        const postLink = `${CLIENT_URL}/posts/${id}`;
+    const commentText = req.body.comment || req.body.content || req.body.text;
+    const name =
+      req.body.name ||
+      req.user?.username ||
+      `${req.user?.firstName || ""} ${req.user?.lastName || ""}`.trim();
+    const email = req.body.email || req.user?.email;
 
-        const apiInstance = new SibApiV3Sdk.TransactionalEmailsApi();
-        await apiInstance.sendTransacEmail({
-          sender: { name: "Herald Sphere", email: process.env.SENDER_EMAIL },
-          to: [{ email: parentComment.email }],
-          subject: `${name} replied to your transmission`,
-          htmlContent: `
-            <p>Hi ${parentComment.name},</p>
-            <p>${name} just replied to your comment: "<em>${comment}</em>"</p>
-            <a href="${postLink}" style="display:inline-block;padding:10px 18px;background:#4f46e5;color:white;text-decoration:none;border-radius:6px;">View Discussion</a>
-          `,
-        });
-      }
+    if (!name || !email || !commentText?.trim()) {
+      return res.status(400).json({ message: "Required fields missing." });
     }
 
+    const isMongoId = /^[0-9a-fA-F]{24}$/.test(id);
+    const post = await Post.findOne(isMongoId ? { _id: id } : { slug: id });
+    if (!post) return res.status(404).json({ message: "Post not found." });
+
+    const newComment = new Comment({
+      postId: post._id,
+      parentId: parentId || null,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      website: website?.trim() || "",
+      comment: commentText.trim(),
+      userId: req.user?._id || null, // <-- Link to authenticated user
+    });
+
+    await newComment.save();
+    // ... (rest of your email notification logic)
     res.status(201).json(newComment);
   } catch (error) {
-    res.status(500).json({ message: "Error posting comment" });
+    console.error("Error posting comment:", error);
+    res.status(500).json({ message: error.message || "Error posting comment" });
+  }
+};
+
+
+export const deleteComment = async (req, res) => {
+  try {
+    const { id, commentId } = req.params;
+
+    // 1. Validate Mongo ObjectId format for commentId
+    if (!commentId || !/^[0-9a-fA-F]{24}$/.test(commentId)) {
+      return res.status(400).json({ message: "Invalid comment ID format." });
+    }
+
+    // 2. Find the target comment
+    const comment = await Comment.findById(commentId);
+    if (!comment) {
+      return res.status(404).json({ message: "Comment not found." });
+    }
+
+    // 3. Find the post (accepts MongoDB ObjectId or slug)
+    const isMongoId = /^[0-9a-fA-F]{24}$/.test(id);
+    const post = await Post.findOne(isMongoId ? { _id: id } : { slug: id });
+
+    // 4. Safe email comparisons (prevents reading .toLowerCase() of undefined)
+    const commentEmail = (comment.email || "").trim().toLowerCase();
+    const userEmail = (req.user?.email || "").trim().toLowerCase();
+
+    // 5. Ownership & Permission Checks
+    const isAdmin = req.user?.role === "admin";
+    
+    // Check by user ID (supporting userId, author, or user fields)
+    const commentOwnerId = comment.userId || comment.author || comment.user;
+    const isOwnerByUserId =
+      Boolean(commentOwnerId && req.user?._id) &&
+      commentOwnerId.toString() === req.user._id.toString();
+
+    // Check by email match (only if both emails are present)
+    const isOwnerByEmail =
+      Boolean(commentEmail && userEmail) &&
+      commentEmail === userEmail;
+
+    // Optional: Allow the article author to moderate/delete comments on their post
+    const isPostAuthor =
+      Boolean(post?.author && req.user?._id) &&
+      post.author.toString() === req.user._id.toString();
+
+    if (!isAdmin && !isOwnerByUserId && !isOwnerByEmail && !isPostAuthor) {
+      return res.status(403).json({
+        message: "Forbidden: You are not authorized to delete this comment."
+      });
+    }
+
+    // 6. Delete comment and any replies (cascade)
+    await Comment.deleteMany({
+      $or: [
+        { _id: commentId },
+        { parentId: commentId }
+      ]
+    });
+
+    res.status(200).json({ message: "Comment deleted successfully." });
+  } catch (error) {
+    console.error("Error deleting comment:", error);
+    res.status(500).json({ message: error.message || "Server error deleting comment." });
   }
 };
 
@@ -631,7 +779,9 @@ const postController = {
   getSubscriberCount,
   handleLike,
   getComments,
+  deleteComment,
   createComment,
+  getPostsByAuthor,
   getSitemap,
   migrateSlugs,
   getSearchSuggestions,

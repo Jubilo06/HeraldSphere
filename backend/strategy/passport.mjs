@@ -62,12 +62,15 @@ export default function (passport) {
           );
           return done(null, {
             _id: user._id,
+            id: user._id,
             username: user.username,
             role: user.role,
+            email: user.email,
             profilePic: user.profilePic,
             firstName: user.firstName,
             bio: user.bio,
             lastName: user.lastName,
+            bookmarks: user.bookmarks || [],
           });
         } else {
           console.log(

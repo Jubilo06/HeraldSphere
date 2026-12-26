@@ -29,7 +29,9 @@ const app = express();
 app.use(passport.initialize());
 mongoose
   .connect(process.env.MONGO_URL, {
+    family: 4,
     maxPoolSize: 50, // Maintain up to 50 socket connections
+    minPoolSize: 2,
     serverSelectionTimeoutMS: 5000, // Timeout after 5 seconds instead of 30
     socketTimeoutMS: 45000,
   })
