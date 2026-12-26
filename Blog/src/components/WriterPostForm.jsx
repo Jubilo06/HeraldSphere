@@ -1,4 +1,3 @@
-// src/components/PostForm.jsx
 import React, { useState, useEffect, useContext, useCallback, useRef } from 'react';
 import { useNavigate, useParams, Navigate } from 'react-router-dom';
 import ReactDOM from 'react-dom';

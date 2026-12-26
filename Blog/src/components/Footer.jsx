@@ -2,7 +2,8 @@ import React from 'react'
 import { useState, useRef } from 'react';
 import api from './Api'
 import { Link } from 'react-router-dom';
-import { FaTwitter, FaInstagram, FaLinkedinIn, FaGithub } from 'react-icons/fa';
+// import { FaTwitter, FaInstagram, FaLinkedinIn, FaGithub } from 'react-icons/fa';
+import { FaFacebookF, FaInstagram, FaTiktok, FaXTwitter } from 'react-icons/fa6';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,32 +16,33 @@ function Footer() {
     const [loading, setLoading] = useState(false);
     const footerRef = useRef(null);
     
-    const socialLinks = [
-    { 
-      name: 'Twitter', 
-      href: 'https://twitter.com/heraldsphere', // Replace with your real URL
-      icon: FaTwitter,
-      hoverColor: 'hover:bg-[#1DA1F2]'
-    },
-    { 
-      name: 'Instagram', 
-      href: 'https://instagram.com/heraldsphere', 
-      icon: FaInstagram,
-      hoverColor: 'hover:bg-[#E4405F]'
-    },
-    { 
-      name: 'LinkedIn', 
-      href: 'https://linkedin.com/company/heraldsphere', 
-      icon: FaLinkedinIn,
-      hoverColor: 'hover:bg-[#0077B5]'
-    },
-    { 
-      name: 'Github', 
-      href: 'https://github.com/temmy-abbey', 
-      icon: FaGithub,
-      hoverColor: 'hover:bg-[#333]'
-    },
-  ];
+
+  const socialLinks = [
+  {
+    name: 'Facebook',
+    href: 'https://www.facebook.com/heraldsphere',
+    icon: FaFacebookF,
+    hoverColor: 'hover:bg-[#1877F2]'
+  },
+  {
+    name: 'Instagram',
+    href: 'https://www.instagram.com/heraldspheres',
+    icon: FaInstagram,
+    hoverColor: 'hover:bg-[#E4405F]'
+  },
+  {
+    name: 'TikTok',
+    href: 'https://www.tiktok.com/@heraldspheres',
+    icon: FaTiktok,
+    hoverColor: 'hover:bg-[#FE2C55]'
+  },
+  {
+    name: 'X',
+    href: 'https://x.com/heraldspheres',
+    icon: FaXTwitter,
+    hoverColor: 'hover:bg-[#333]'
+  },
+];
 
     
     // GSAP Entrance Animation
@@ -103,17 +105,7 @@ function Footer() {
             <p className="text-sm leading-relaxed text-slate-400 mb-8">
               Deciphering the digital landscape. Curated insights at the intersection of technology, culture, and business.
             </p>
-            {/* <div className="flex gap-4">
-              {socialLinks.map((social) => (
-                <a 
-                  key={social.name} 
-                  href={social.href} 
-                  className="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center hover:bg-indigo-600 hover:border-indigo-600 hover:-translate-y-1 transition-all duration-300 group"
-                >
-                  <social.icon className="w-4 h-4 text-slate-500 group-hover:text-white transition-colors" />
-                </a>
-              ))}
-            </div> */}
+            
             <div className="flex gap-3">
               {socialLinks.map((social) => (
                 <a 
