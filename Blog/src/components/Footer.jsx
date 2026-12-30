@@ -20,25 +20,25 @@ function Footer() {
   const socialLinks = [
   {
     name: 'Facebook',
-    href: 'https://www.facebook.com/heraldsphere',
+    href: 'https://www.facebook.com/HeraldSphere',
     icon: FaFacebookF,
     hoverColor: 'hover:bg-[#1877F2]'
   },
   {
     name: 'Instagram',
-    href: 'https://www.instagram.com/heraldspheres',
+    href: 'https://www.instagram.com/heraldspheres?dmpr=MWxuODZnYjd3a2ZsbQ==',
     icon: FaInstagram,
     hoverColor: 'hover:bg-[#E4405F]'
   },
   {
     name: 'TikTok',
-    href: 'https://www.tiktok.com/@heraldspheres',
+    href: 'https://vm.tiktok.com/ZS9mAbY6Fsmtk-VFoIs/',
     icon: FaTiktok,
     hoverColor: 'hover:bg-[#FE2C55]'
   },
   {
     name: 'X',
-    href: 'https://x.com/heraldspheres',
+    href: 'https://x.com/HeraldSpheres',
     icon: FaXTwitter,
     hoverColor: 'hover:bg-[#333]'
   },

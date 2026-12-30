@@ -196,30 +196,6 @@ export const getPostBySlug = async (req, res) => {
   }
 };
 
-// Public endpoint: Fetch all published articles by author ID
-// export const getPostsByAuthor = async (req, res) => {
-//   try {
-//     const { authorId } = req.params;
-
-//     if (!authorId || !/^[0-9a-fA-F]{24}$/.test(authorId)) {
-//       return res.status(400).json({ message: "Invalid author ID." });
-//     }
-
-//     const filter = {
-//       author: authorId,
-//       $or: [{ status: "published" }, { status: { $exists: false } }],
-//     };
-
-//     const posts = await Post.find(filter)
-//       .populate("author", "username firstName lastName profilePic bio")
-//       .sort({ createdAt: -1 });
-
-//     res.json(posts);
-//   } catch (error) {
-//     console.error("Error fetching author posts:", error);
-//     res.status(500).json({ message: "Failed to fetch author's articles." });
-//   }
-// };
 
 // Public endpoint: Fetch paginated articles by author ID
 export const getPostsByAuthor = async (req, res) => {
