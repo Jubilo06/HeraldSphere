@@ -51,7 +51,7 @@ function Home() {
     <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-white leading-[1.08] tracking-tight mb-6">
       Herald{' '}
       <span className="inline-block text-transparent bg-clip-text bg-linear-to-r from-indigo-400 via-purple-300 to-pink-400 drop-shadow-[0_0_35px_rgba(168,85,247,0.35)]">
-        Sphere
+        Spheres
       </span>
     </h1>
 

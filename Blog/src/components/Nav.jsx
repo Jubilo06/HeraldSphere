@@ -31,7 +31,7 @@ return (
               />
               <div className="flex flex-col border-l border-slate-200 pl-3">
                 <span className="text-lg md:text-xl font-black tracking-tighter leading-none text-slate-900">
-                  HERALD<span className="text-indigo-600">SPHERE</span>
+                  HERALD<span className="text-indigo-600">SPHERES</span>
                 </span>
                 <span className="text-[8px] uppercase tracking-[0.3em] font-bold text-slate-400 mt-1">
                   Global Dispatch
